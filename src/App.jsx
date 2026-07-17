@@ -4,7 +4,7 @@ import { useAuth } from "./context/AuthContext";
 import { Toaster } from "react-hot-toast";
 
 // Layout
-import Navbar from "./components/Layout/Navbar";
+import Navbar from "./components/layout/Navbar";
 
 // Pages
 import Home from "./pages/Home";
