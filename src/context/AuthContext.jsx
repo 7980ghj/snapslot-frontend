@@ -1,97 +1,51 @@
 
 import { createContext, useContext, useState, useEffect } from "react";
-import { loginUser, registerUser, getMe } from "../services/api";
-import toast from "react-hot-toast";
 
 const AuthContext = createContext();
-
-export const useAuth = () => useContext(AuthContext);
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  // Check if user is already logged in (on page refresh)
+  // Load user from localStorage on app start
   useEffect(() => {
-    const checkAuth = async () => {
-      const token = localStorage.getItem("token");
+    try {
       const storedUser = localStorage.getItem("user");
+      const storedToken = localStorage.getItem("token");
 
-      if (token && storedUser) {
-        try {
-          setUser(JSON.parse(storedUser));
-        } catch (error) {
-          localStorage.removeItem("token");
-          localStorage.removeItem("user");
-        }
+      if (storedUser && storedToken) {
+        setUser(JSON.parse(storedUser));
       }
+    } catch (error) {
+      console.log("Error loading user from storage");
+      localStorage.removeItem("user");
+      localStorage.removeItem("token");
+    } finally {
       setLoading(false);
-    };
-
-    checkAuth();
+    }
   }, []);
 
-  // Login
-  const login = async (credentials) => {
-    try {
-      const res = await loginUser(credentials);
-      const { token, ...userData } = res.data.data;
-
-      localStorage.setItem("token", token);
-      localStorage.setItem("user", JSON.stringify(userData));
-      setUser(userData);
-
-      toast.success("Login successful!");
-      return { success: true };
-    } catch (error) {
-      const message =
-        error.response?.data?.message || "Login failed. Please try again.";
-      toast.error(message);
-      return { success: false, message };
-    }
+  // Login function - save to state AND localStorage
+  const login = (userData, token) => {
+    setUser(userData);
+    localStorage.setItem("user", JSON.stringify(userData));
+    localStorage.setItem("token", token);
   };
 
-  // Register
-  const register = async (userData) => {
-    try {
-      const res = await registerUser(userData);
-      const { token, ...user } = res.data.data;
-
-      localStorage.setItem("token", token);
-      localStorage.setItem("user", JSON.stringify(user));
-      setUser(user);
-
-      toast.success("Registration successful!");
-      return { success: true };
-    } catch (error) {
-      const message =
-        error.response?.data?.message || "Registration failed. Please try again.";
-      toast.error(message);
-      return { success: false, message };
-    }
-  };
-
-  // Logout
+  // Logout function - clear everything
   const logout = () => {
-    localStorage.removeItem("token");
-    localStorage.removeItem("user");
     setUser(null);
-    toast.success("Logged out successfully");
+    localStorage.removeItem("user");
+    localStorage.removeItem("token");
+    localStorage.removeItem("consultationAgreed");
   };
 
   return (
-    <AuthContext.Provider
-      value={{
-        user,
-        loading,
-        login,
-        register,
-        logout,
-        isAuthenticated: !!user,
-      }}
-    >
+    <AuthContext.Provider value={{ user, loading, login, logout }}>
       {children}
     </AuthContext.Provider>
   );
 };
+
+export const useAuth = () => useContext(AuthContext);
 

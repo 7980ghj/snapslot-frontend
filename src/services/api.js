@@ -52,7 +52,8 @@ export const getAvailableSlots = (providerId, date) => API.get(`/slots/${provide
 export const createAppointment = (data) => API.post("/appointments", data);
 export const getMyAppointments = () => API.get("/appointments/my");
 export const getAllAppointments = (params) => API.get("/appointments", { params });
-export const updateAppointmentStatus = (id, data) => API.put(`/appointments/${id}/status`, data);
+export const updateAppointmentStatus = (id, status) =>
+  API.put(`/appointments/${id}/status`, { status });
 export const cancelAppointment = (id) => API.put(`/appointments/${id}/cancel`);
 
 export default API;

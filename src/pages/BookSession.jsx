@@ -64,7 +64,7 @@ const packages = [
     image: "https://img.magnific.com/free-vector/opening-soon-background-flat-design_23-2148232988.jpg",
   },
   {
-    name: "Advertisement",
+    name: "Advertisement Shoot",
     price: "$399",
     // Colorful paint splash on white - creative & artistic
     image: "https://img.magnific.com/free-psd/promotional-sales-poster_1409-1120.jpg?semt=ais_hybrid&w=740&q=80",
