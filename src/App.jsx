@@ -1,45 +1,27 @@
 
 import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
 import { useAuth } from "./context/AuthContext";
-import { Toaster } from "react-hot-toast";
-
-// Layout
 import Navbar from "./components/layout/Navbar";
-
-// Pages
 import Home from "./pages/Home";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
-import Dashboard from "./pages/Dashboard";
 import BookSession from "./pages/BookSession";
 import MyBookings from "./pages/MyBookings";
-import ManageAvailability from "./pages/ManageAvailability";
+import Dashboard from "./pages/admin/Dashboard";
+import ManageAvailability from "./pages/admin/ManageAvailability";
 import ManageBookings from "./pages/admin/ManageBookings";
+import { Toaster } from "react-hot-toast";
 
-// Protected Route Component
-const ProtectedRoute = ({ children, requiredRole }) => {
-  const { user, loading } = useAuth();
+// Protected Route - Only logged in users
+const ProtectedRoute = ({ children, allowedRoles }) => {
+  const { user, token } = useAuth();
 
-  if (loading) {
-    return (
-      <div className="min-h-[60vh] flex items-center justify-center">
-        <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-[#D4AF37]"></div>
-      </div>
-    );
-  }
-
-  const storedToken = localStorage.getItem("token");
-  const storedUser = localStorage.getItem("user");
-
-  if (!user && !storedToken) {
+  if (!token) {
     return <Navigate to="/login" />;
   }
 
-  if (requiredRole) {
-    const currentUser = user || (storedUser ? JSON.parse(storedUser) : null);
-    if (currentUser?.role !== requiredRole) {
-      return <Navigate to="/" />;
-    }
+  if (allowedRoles && !allowedRoles.includes(user?.role)) {
+    return <Navigate to="/" />;
   }
 
   return children;
@@ -48,28 +30,21 @@ const ProtectedRoute = ({ children, requiredRole }) => {
 function App() {
   return (
     <Router>
+      <Toaster position="top-right" />
       <div className="min-h-screen bg-gray-50">
-        <Toaster position="top-right" />
         <Navbar />
-        <main className="p-4 md:p-6">
+        <div className="p-4">
           <Routes>
-            {/* Public Routes */}
+            {/* ══════ PUBLIC ROUTES (No Login Required) ══════ */}
+            <Route path="/" element={<Home />} />
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
 
-            {/* User Routes */}
-            <Route
-              path="/"
-              element={
-                <ProtectedRoute>
-                  <Home />
-                </ProtectedRoute>
-              }
-            />
+            {/* ══════ USER ROUTES (Login Required) ══════ */}
             <Route
               path="/book-session"
               element={
-                <ProtectedRoute>
+                <ProtectedRoute allowedRoles={["user"]}>
                   <BookSession />
                 </ProtectedRoute>
               }
@@ -77,17 +52,17 @@ function App() {
             <Route
               path="/my-bookings"
               element={
-                <ProtectedRoute>
+                <ProtectedRoute allowedRoles={["user"]}>
                   <MyBookings />
                 </ProtectedRoute>
               }
             />
 
-            {/* Admin Routes */}
+            {/* ══════ ADMIN ROUTES (Admin Login Required) ══════ */}
             <Route
               path="/dashboard"
               element={
-                <ProtectedRoute requiredRole="admin">
+                <ProtectedRoute allowedRoles={["admin"]}>
                   <Dashboard />
                 </ProtectedRoute>
               }
@@ -95,24 +70,24 @@ function App() {
             <Route
               path="/manage-availability"
               element={
-                <ProtectedRoute requiredRole="admin">
+                <ProtectedRoute allowedRoles={["admin"]}>
                   <ManageAvailability />
                 </ProtectedRoute>
               }
             />
             <Route
-              path="/admin/bookings"
+              path="/manage-bookings"
               element={
-                <ProtectedRoute requiredRole="admin">
+                <ProtectedRoute allowedRoles={["admin"]}>
                   <ManageBookings />
                 </ProtectedRoute>
               }
             />
 
-            {/* Catch all */}
+            {/* ══════ CATCH ALL - Redirect to Home ══════ */}
             <Route path="*" element={<Navigate to="/" />} />
           </Routes>
-        </main>
+        </div>
       </div>
     </Router>
   );

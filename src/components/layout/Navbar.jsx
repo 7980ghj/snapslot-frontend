@@ -12,7 +12,7 @@ const Navbar = () => {
 
   const handleLogout = () => {
     logout();
-    navigate("/login");
+    navigate("/");
   };
 
   const isActive = (path) => location.pathname === path;
@@ -20,22 +20,26 @@ const Navbar = () => {
   // Define nav links based on role
   const getNavLinks = () => {
     if (!user) {
+      // Not logged in - show Home, Login, Register
       return [
+        { path: "/", label: "Home" },
         { path: "/login", label: "Login" },
         { path: "/register", label: "Register" },
       ];
     }
 
     if (user.role === "admin") {
+      // Admin - show Home, Dashboard, Manage Availability, Bookings, Book Session
       return [
+        { path: "/", label: "Home" },
         { path: "/dashboard", label: "Dashboard" },
         { path: "/manage-availability", label: "Manage Availability" },
-        { path: "/admin/bookings", label: "Bookings" },
+        { path: "/manage-bookings", label: "Bookings" },
         { path: "/book-session", label: "Book Session" },
       ];
     }
 
-    // User role
+    // User role - show Home, Book Session, My Bookings
     return [
       { path: "/", label: "Home" },
       { path: "/book-session", label: "Book Session" },
@@ -49,8 +53,8 @@ const Navbar = () => {
     <nav className="bg-[#0A1D3A] shadow-lg sticky top-0 z-50">
       <div className="max-w-6xl mx-auto px-4">
         <div className="flex items-center justify-between h-16">
-          {/* Logo */}
-          <Link to={user ? (user.role === "admin" ? "/dashboard" : "/") : "/login"} className="flex items-center gap-2">
+          {/* Logo - Always goes to Home */}
+          <Link to="/" className="flex items-center gap-2">
             <div className="w-9 h-9 bg-[#D4AF37]/20 rounded-lg flex items-center justify-center">
               <FiCamera className="text-[#D4AF37] text-lg" />
             </div>
@@ -81,7 +85,7 @@ const Navbar = () => {
 
           {/* Right Side - User Info + Logout */}
           <div className="hidden md:flex items-center gap-3">
-            {user && (
+            {user ? (
               <>
                 <div className="flex items-center gap-2">
                   <div className="w-8 h-8 bg-[#D4AF37]/20 rounded-full flex items-center justify-center">
@@ -92,7 +96,7 @@ const Navbar = () => {
                   <div className="hidden lg:block">
                     <p className="text-white text-xs font-medium leading-tight">{user.name}</p>
                     <p className="text-[#D4AF37] text-[10px] uppercase tracking-wider">
-                      {user.role}
+                      {user.role === "admin" ? "Photographer" : "Client"}
                     </p>
                   </div>
                 </div>
@@ -103,6 +107,21 @@ const Navbar = () => {
                   <FiLogOut size={14} /> Logout
                 </button>
               </>
+            ) : (
+              <div className="flex items-center gap-2">
+                <Link
+                  to="/login"
+                  className="px-4 py-2 text-sm font-medium text-white hover:text-[#D4AF37] transition"
+                >
+                  Login
+                </Link>
+                <Link
+                  to="/register"
+                  className="px-4 py-2 bg-[#D4AF37] text-[#0A1D3A] rounded-lg text-sm font-semibold hover:bg-[#C4A030] transition"
+                >
+                  Register
+                </Link>
+              </div>
             )}
           </div>
 
@@ -134,15 +153,23 @@ const Navbar = () => {
                 </Link>
               ))}
               {user && (
-                <button
-                  onClick={() => {
-                    handleLogout();
-                    setMobileMenu(false);
-                  }}
-                  className="w-full text-left px-4 py-2.5 rounded-lg text-sm font-medium text-red-400 hover:bg-red-500/10 transition"
-                >
-                  Logout
-                </button>
+                <>
+                  <div className="px-4 py-2 border-t border-white/10 mt-2 pt-2">
+                    <p className="text-white text-sm font-medium">{user.name}</p>
+                    <p className="text-[#D4AF37] text-[10px] uppercase tracking-wider">
+                      {user.role === "admin" ? "Photographer" : "Client"}
+                    </p>
+                  </div>
+                  <button
+                    onClick={() => {
+                      handleLogout();
+                      setMobileMenu(false);
+                    }}
+                    className="w-full text-left px-4 py-2.5 rounded-lg text-sm font-medium text-red-400 hover:bg-red-500/10 transition flex items-center gap-2"
+                  >
+                    <FiLogOut size={14} /> Logout
+                  </button>
+                </>
               )}
             </div>
           </div>
